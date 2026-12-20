@@ -7,6 +7,14 @@
 <link rel="icon" href="data:," />
 <title>For mimi</title>
 <style>
+  :root {
+    --glow-rgb: 255 64 122;
+    --moon-rgb: 255 238 199;
+    --p1: #ffffff;
+    --p2: #ffc7dd;
+    --p3: #ff7fab;
+    --p4: #ffd9a8;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
@@ -27,6 +35,7 @@
     overflow: hidden;
     touch-action: none;
     cursor: pointer;
+    contain: layout paint;
     background:
       radial-gradient(120% 70% at 50% 108%, rgba(255, 77, 126, .34) 0%, rgba(255, 77, 126, 0) 55%),
       radial-gradient(90% 60% at 82% -10%, rgba(150, 110, 255, .30) 0%, rgba(150, 110, 255, 0) 60%),
@@ -46,27 +55,25 @@
     pointer-events: none;
   }
 
-  /* soft drifting nebula glows */
+  /* soft drifting nebula glows — plain gradients, no expensive blur filter */
   .nebula {
     position: absolute;
     border-radius: 50%;
-    filter: blur(46px);
     pointer-events: none;
     z-index: 1;
-    will-change: transform;
   }
   .nebula.a {
-    width: 62vmax; height: 62vmax; left: -24vmax; top: -26vmax;
-    background: radial-gradient(circle, rgba(147, 92, 255, .34), rgba(147, 92, 255, 0) 65%);
-    animation: driftA 26s ease-in-out infinite alternate;
+    width: 58vmax; height: 58vmax; left: -24vmax; top: -26vmax;
+    background: radial-gradient(circle, rgba(147, 92, 255, .30), rgba(147, 92, 255, 0) 62%);
+    animation: driftA 30s ease-in-out infinite alternate;
   }
   .nebula.b {
-    width: 54vmax; height: 54vmax; right: -22vmax; bottom: -24vmax;
-    background: radial-gradient(circle, rgba(255, 63, 120, .30), rgba(255, 63, 120, 0) 65%);
-    animation: driftB 32s ease-in-out infinite alternate;
+    width: 50vmax; height: 50vmax; right: -22vmax; bottom: -24vmax;
+    background: radial-gradient(circle, rgba(255, 63, 120, .27), rgba(255, 63, 120, 0) 62%);
+    animation: driftB 36s ease-in-out infinite alternate;
   }
-  @keyframes driftA { from { transform: translate(0,0) scale(1); } to { transform: translate(7vmax, 5vmax) scale(1.14); } }
-  @keyframes driftB { from { transform: translate(0,0) scale(1.1); } to { transform: translate(-6vmax, -6vmax) scale(.94); } }
+  @keyframes driftA { from { transform: translate(0,0) scale(1); } to { transform: translate(6vmax, 4vmax) scale(1.12); } }
+  @keyframes driftB { from { transform: translate(0,0) scale(1.08); } to { transform: translate(-5vmax, -5vmax) scale(.95); } }
 
   /* moon */
   #moonWrap {
@@ -77,23 +84,24 @@
     height: clamp(74px, 19vw, 128px);
     z-index: 2;
     pointer-events: none;
-    will-change: transform;
   }
   #moonHalo {
     position: absolute; inset: -72%;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 238, 199, .42) 0%, rgba(255, 214, 170, .16) 42%, rgba(255, 214, 170, 0) 70%);
+    background: radial-gradient(circle, rgb(var(--moon-rgb) / .42) 0%, rgb(var(--moon-rgb) / .15) 42%, rgb(var(--moon-rgb) / 0) 70%);
     animation: haloPulse 5.2s ease-in-out infinite;
   }
   @keyframes haloPulse { 0%,100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.12); opacity: 1; } }
+  #moonWrap.pulse #moonHalo { animation: haloPulse 5.2s ease-in-out infinite, moonPulse 1.1s ease-out; }
+  @keyframes moonPulse { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
   #moon {
     position: absolute; inset: 0;
     border-radius: 50%;
     background:
       radial-gradient(circle at 34% 32%, #fffdf4 0%, #fff3d6 42%, #f7dfae 78%, #ecc98d 100%);
     box-shadow:
-      0 0 34px 8px rgba(255, 231, 180, .55),
-      0 0 90px 30px rgba(255, 205, 150, .28),
+      0 0 34px 8px rgba(255, 231, 180, .5),
+      0 0 80px 26px rgb(var(--moon-rgb) / .26),
       inset -14px -10px 26px rgba(190, 140, 70, .35);
     overflow: hidden;
   }
@@ -108,7 +116,6 @@
     position: absolute; left: 50%; top: 50%;
     width: 34%; transform: translate(-50%, -52%);
     opacity: .5;
-    filter: drop-shadow(0 0 6px rgba(255, 120, 160, .8));
   }
 
   /* hills silhouette */
@@ -118,7 +125,6 @@
     height: 17dvh;
     z-index: 2;
     pointer-events: none;
-    will-change: transform;
   }
   #hills svg { width: 100%; height: 100%; display: block; }
 
@@ -162,17 +168,15 @@
     display: flex; align-items: center; gap: 6px;
     padding: 7px 13px 7px 11px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, .08);
+    background: rgba(38, 10, 48, .55);
     border: 1px solid rgba(255, 180, 210, .35);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
     font-family: "Segoe UI", system-ui, sans-serif;
     font-size: 14px; font-weight: 700;
     color: #ffd9e8;
     text-shadow: 0 0 10px rgba(255,110,170,.6);
     transition: transform .18s ease;
   }
-  #counter svg { width: 15px; height: 15px; filter: drop-shadow(0 0 5px rgba(255,90,140,.9)); }
+  #counter svg { width: 15px; height: 15px; }
   #counter.pop { transform: scale(1.22); }
 
   /* the heart */
@@ -189,16 +193,15 @@
   .ring {
     position: absolute; inset: 6%;
     border-radius: 50%;
-    border: 2px solid rgba(255, 120, 175, .55);
-    box-shadow: 0 0 24px rgba(255, 90, 150, .35), inset 0 0 24px rgba(255, 90, 150, .18);
-    animation: ringPulse 3.4s ease-out infinite;
+    border: 2px solid rgba(255, 120, 175, .5);
+    animation: ringPulse 3.6s ease-out infinite;
     opacity: 0;
   }
-  .ring.r2 { animation-delay: 1.13s; border-color: rgba(255, 180, 120, .45); }
-  .ring.r3 { animation-delay: 2.26s; border-color: rgba(190, 150, 255, .45); }
+  .ring.r2 { animation-delay: 1.2s; border-color: rgba(255, 180, 120, .42); }
+  .ring.r3 { animation-delay: 2.4s; border-color: rgba(190, 150, 255, .42); }
   @keyframes ringPulse {
     0% { transform: scale(.52); opacity: 0; }
-    18% { opacity: .9; }
+    18% { opacity: .85; }
     100% { transform: scale(1.28); opacity: 0; }
   }
 
@@ -213,25 +216,26 @@
     stroke: url(#chargeGrad);
     stroke-width: 5;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 8px rgba(255, 120, 180, .95));
   }
 
   #orbit {
     position: absolute; inset: -9%;
-    animation: orbitSpin 17s linear infinite;
+    animation: orbitSpin 19s linear infinite;
   }
   @keyframes orbitSpin { to { transform: rotate(360deg); } }
   .orbit-heart {
     position: absolute;
-    filter: drop-shadow(0 0 7px rgba(255, 110, 170, .85));
     animation: orbitBob 2.6s ease-in-out infinite alternate;
   }
-  @keyframes orbitBob { from { margin-top: -4px; } to { margin-top: 5px; } }
+  @keyframes orbitBob {
+    from { transform: translateY(-4px) scaleX(var(--sx, 1)) scaleY(var(--sy, 1)); }
+    to { transform: translateY(5px) scaleX(var(--sx, 1)) scaleY(var(--sy, 1)); }
+  }
 
   #heartGlow {
     position: absolute; inset: -26%;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 64, 122, .5) 0%, rgba(255, 64, 122, .22) 42%, rgba(255, 64, 122, 0) 70%);
+    background: radial-gradient(circle, rgb(var(--glow-rgb) / .5) 0%, rgb(var(--glow-rgb) / .2) 42%, rgb(var(--glow-rgb) / 0) 70%);
     animation: glowPulse 1.7s ease-in-out infinite;
   }
   @keyframes glowPulse { 0%,100% { transform: scale(1); opacity: .8; } 24% { transform: scale(1.13); opacity: 1; } 42% { transform: scale(1.04); opacity: .9; } 60% { transform: scale(1.16); opacity: 1; } }
@@ -242,9 +246,10 @@
     width: 74%;
     transform: translate(-50%, -50%);
     animation: heartbeat 1.7s ease-in-out infinite;
-    filter: drop-shadow(0 14px 34px rgba(255, 40, 105, .55)) drop-shadow(0 0 26px rgba(255, 90, 150, .65));
+    filter: drop-shadow(0 10px 26px rgb(var(--glow-rgb) / .55));
     will-change: transform;
   }
+  #bigHeart stop { transition: stop-color .9s ease; }
   @keyframes heartbeat {
     0%, 100% { transform: translate(-50%, -50%) scale(1); }
     16% { transform: translate(-50%, -50%) scale(1.13); }
@@ -258,14 +263,33 @@
     35% { transform: translate(-50%, -50%) scale(1.38) rotate(-3deg); }
     65% { transform: translate(-50%, -50%) scale(1.22) rotate(3deg); }
   }
+  #bigHeart.react-wiggle { animation: reactWiggle .7s ease-in-out; }
+  @keyframes reactWiggle {
+    0%, 100% { transform: translate(-50%, -50%) rotate(0) scale(1); }
+    25% { transform: translate(-50%, -50%) rotate(-9deg) scale(1.12); }
+    55% { transform: translate(-50%, -50%) rotate(8deg) scale(1.16); }
+    80% { transform: translate(-50%, -50%) rotate(-4deg) scale(1.06); }
+  }
+  #bigHeart.react-squash { animation: reactSquash .65s ease-in-out; }
+  @keyframes reactSquash {
+    0%, 100% { transform: translate(-50%, -50%) scale(1, 1); }
+    30% { transform: translate(-50%, -50%) scale(1.24, .8); }
+    58% { transform: translate(-50%, -50%) scale(.9, 1.2); }
+    80% { transform: translate(-50%, -50%) scale(1.08, .96); }
+  }
+  #bigHeart.react-jump { animation: reactJump .7s ease-in-out; }
+  @keyframes reactJump {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    35% { transform: translate(-50%, -68%) scale(1.14) rotate(3deg); }
+    62% { transform: translate(-50%, -42%) scale(1.05, .94); }
+    82% { transform: translate(-50%, -53%) scale(1.03); }
+  }
 
   .sparkle {
     position: absolute;
     z-index: 4;
     pointer-events: none;
-    color: #ffe9f4;
-    filter: drop-shadow(0 0 6px rgba(255, 200, 230, .95));
-    animation: twinkle 2.4s ease-in-out infinite;
+    animation: twinkle 2.6s ease-in-out infinite;
   }
   @keyframes twinkle {
     0%, 100% { transform: scale(.35) rotate(0deg); opacity: .15; }
@@ -281,7 +305,6 @@
     text-align: center;
     pointer-events: none;
     padding: 0 20px;
-    will-change: transform;
   }
   #phrase {
     display: inline-block;
@@ -290,23 +313,46 @@
     font-weight: 700;
     line-height: 1.12;
     letter-spacing: .01em;
-    background: linear-gradient(100deg, #fff 8%, #ffc7dd 34%, #ff7fab 55%, #ffd9a8 80%, #fff 100%);
+    background: linear-gradient(100deg, var(--p1) 8%, var(--p2) 34%, var(--p3) 55%, var(--p4) 80%, var(--p1) 100%);
     background-size: 220% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
     color: transparent;
-    filter: drop-shadow(0 3px 16px rgba(255, 70, 130, .55));
-    animation: shine 5s linear infinite;
   }
-  @keyframes shine { from { background-position: 0% 0; } to { background-position: 220% 0; } }
-  #phrase.pop { animation: shine 5s linear infinite, phrasePop .65s cubic-bezier(.2, 1.6, .35, 1) both; }
-  @keyframes phrasePop {
-    0% { transform: scale(.55) translateY(16px); opacity: 0; filter: blur(7px) drop-shadow(0 3px 16px rgba(255,70,130,.55)); }
-    60% { transform: scale(1.09) translateY(-3px); opacity: 1; filter: blur(0) drop-shadow(0 3px 22px rgba(255,70,130,.8)); }
+  #phrase.long { font-size: clamp(28px, 8.6vw, 52px); }
+  #phrase.finale { font-size: clamp(44px, 13.5vw, 84px); }
+  #phrase.pop-a { animation: phrasePopA .65s cubic-bezier(.2, 1.6, .35, 1) both; }
+  @keyframes phrasePopA {
+    0% { transform: scale(.55) translateY(16px); opacity: 0; }
+    60% { transform: scale(1.09) translateY(-3px); opacity: 1; }
     100% { transform: scale(1) translateY(0); opacity: 1; }
   }
-  #phrase.finale { font-size: clamp(44px, 13.5vw, 84px); }
+  #phrase.pop-b { animation: phrasePopB .65s cubic-bezier(.2, 1.6, .35, 1) both; }
+  @keyframes phrasePopB {
+    0% { transform: scale(.7) rotate(-6deg); opacity: 0; }
+    60% { transform: scale(1.07) rotate(2.5deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  #phrase.pop-c { animation: phrasePopC .7s cubic-bezier(.2, 1.6, .35, 1) both; }
+  @keyframes phrasePopC {
+    0% { transform: translateY(30px) scale(.85); opacity: 0; letter-spacing: .14em; }
+    60% { transform: translateY(-4px) scale(1.05); opacity: 1; }
+    100% { transform: translateY(0) scale(1); opacity: 1; letter-spacing: .01em; }
+  }
+  #subPhrase {
+    display: block;
+    margin-top: 7px;
+    font-size: clamp(15px, 4.4vw, 21px);
+    font-style: italic;
+    color: rgba(255, 226, 240, .92);
+    text-shadow: 0 2px 12px rgba(20, 2, 30, .85), 0 0 14px rgb(var(--glow-rgb) / .55);
+  }
+  #subPhrase.pop { animation: subPop .8s ease both .08s; }
+  @keyframes subPop {
+    0% { transform: translateY(10px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
 
   #hint {
     position: absolute;
@@ -330,10 +376,16 @@
   @media (min-width: 760px) {
     #moonWrap { right: 9vw; }
     #phraseWrap { top: calc(43% + 205px); }
+    #phrase { animation: shine 6s linear infinite; }
+    #phrase.pop-a { animation: shine 6s linear infinite, phrasePopA .65s cubic-bezier(.2, 1.6, .35, 1) both; }
+    #phrase.pop-b { animation: shine 6s linear infinite, phrasePopB .65s cubic-bezier(.2, 1.6, .35, 1) both; }
+    #phrase.pop-c { animation: shine 6s linear infinite, phrasePopC .7s cubic-bezier(.2, 1.6, .35, 1) both; }
+    @keyframes shine { from { background-position: 0% 0; } to { background-position: 220% 0; } }
   }
   @media (prefers-reduced-motion: reduce) {
     .nebula, #orbit, .ring, #hint, #moonHalo { animation: none; }
     #bigHeart, #heartGlow { animation-duration: 3.4s; }
+    #phrase { animation: none; }
   }
 </style>
 </head>
@@ -385,10 +437,10 @@
       <svg id="bigHeart" viewBox="0 0 100 92">
         <defs>
           <radialGradient id="heartGrad" cx=".34" cy=".26" r="1.05">
-            <stop offset="0" stop-color="#ffd3e4"/>
-            <stop offset=".28" stop-color="#ff8fb5"/>
-            <stop offset=".58" stop-color="#ff3d74"/>
-            <stop offset="1" stop-color="#c40f4e"/>
+            <stop id="hs0" offset="0" stop-color="#ffd3e4"/>
+            <stop id="hs1" offset=".28" stop-color="#ff8fb5"/>
+            <stop id="hs2" offset=".58" stop-color="#ff3d74"/>
+            <stop id="hs3" offset="1" stop-color="#c40f4e"/>
           </radialGradient>
           <linearGradient id="heartSheen" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#ffffff" stop-opacity=".85"/>
@@ -402,7 +454,10 @@
     </div>
   </div>
 
-  <div id="phraseWrap" aria-live="polite"><span id="phrase">my precious baby</span></div>
+  <div id="phraseWrap" aria-live="polite">
+    <span id="phrase">my precious baby</span>
+    <span id="subPhrase">my heart found you</span>
+  </div>
   <div id="hint">tap anywhere &nbsp;·&nbsp; hold for <span class="wow">WOW</span></div>
 
   <div id="vignette"></div>
@@ -414,49 +469,191 @@
   "use strict";
   var stage = document.getElementById("stage");
   var canvas = document.getElementById("fx");
-  var ctx = canvas.getContext("2d");
+  var ctx = canvas.getContext("2d", { alpha: true });
   var phraseEl = document.getElementById("phrase");
+  var subEl = document.getElementById("subPhrase");
   var phraseWrap = document.getElementById("phraseWrap");
   var counterEl = document.getElementById("counter");
   var countNum = document.getElementById("countNum");
   var bigHeart = document.getElementById("bigHeart");
-  var heartZone = document.getElementById("heartZone");
   var heartParallax = document.getElementById("heartParallax");
   var moonWrap = document.getElementById("moonWrap");
   var hills = document.getElementById("hills");
   var flashEl = document.getElementById("flash");
+  var hintEl = document.getElementById("hint");
   var chargeRing = document.getElementById("chargeRing");
   var chargeCircle = document.getElementById("chargeCircle");
-  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  var W = 0, H = 0, DPR = 1;
-  var COLORS = ["#ff3d74", "#ff5c8f", "#ff8fb5", "#ffb3cd", "#ff7a59", "#ffd166", "#c99aff", "#ffffff"];
-  var phrases = ["my precious baby", "I love you", "mwahhh", "my baby", "I love you sooo much", "forever yours", "us ∞ forever"];
-  var phraseIdx = 0;
-  var taps = 0;
-  var lastPhraseAt = 0;
+  var heartStops = [
+    document.getElementById("hs0"), document.getElementById("hs1"),
+    document.getElementById("hs2"), document.getElementById("hs3")
+  ];
+  var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   function rand(a, b) { return a + Math.random() * (b - a); }
   function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function shuffled(n, exclude) {
+    var a = [];
+    for (var i = 0; i < n; i++) if (i !== exclude) a.push(i);
+    for (var j = a.length - 1; j > 0; j--) {
+      var k = (Math.random() * (j + 1)) | 0, tmp = a[j]; a[j] = a[k]; a[k] = tmp;
+    }
+    return a;
+  }
+
+  /* ---------- themes: gentle colour shifts ---------- */
+  var THEMES = [
+    { glow: "255 64 122", moon: "255 238 199",
+      stops: ["#ffd3e4", "#ff8fb5", "#ff3d74", "#c40f4e"],
+      phrase: ["#ffffff", "#ffc7dd", "#ff7fab", "#ffd9a8"],
+      colors: ["#ff3d74", "#ff5c8f", "#ff8fb5", "#ffb3cd", "#ff7a59", "#ffd166", "#ffffff"] },
+    { glow: "255 150 80", moon: "255 224 168",
+      stops: ["#fff3d6", "#ffc98a", "#ff8a5c", "#d94f30"],
+      phrase: ["#ffffff", "#ffe3b8", "#ffb26b", "#ff8fb5"],
+      colors: ["#ffb26b", "#ff8a5c", "#ffd166", "#ff7a59", "#ffe3b8", "#ff8fb5", "#ffffff"] },
+    { glow: "160 110 255", moon: "226 214 255",
+      stops: ["#f1e4ff", "#c99aff", "#9b5cff", "#6d28c9"],
+      phrase: ["#ffffff", "#e2d6ff", "#c99aff", "#ffb3cd"],
+      colors: ["#c99aff", "#9b5cff", "#e2d6ff", "#ff8fb5", "#8fd8ff", "#ffb3cd", "#ffffff"] },
+    { glow: "230 30 80", moon: "255 220 224",
+      stops: ["#ffe0e6", "#ff7a9c", "#e0114f", "#8f0a38"],
+      phrase: ["#ffffff", "#ffd0da", "#ff5c7a", "#ffc7dd"],
+      colors: ["#e0114f", "#ff5c7a", "#ff8fab", "#ffd0da", "#c40f4e", "#ffd166", "#ffffff"] },
+    { glow: "64 220 190", moon: "214 255 240",
+      stops: ["#d9fff2", "#7fe7c4", "#2ec4a6", "#0f7a68"],
+      phrase: ["#ffffff", "#c9fff0", "#6fe3c8", "#ffb3cd"],
+      colors: ["#2ec4a6", "#7fe7c4", "#c9fff0", "#ff8fb5", "#8fd8ff", "#ffd166", "#ffffff"] }
+  ];
+  var themeIdx = 0;
+  function applyTheme(i) {
+    themeIdx = ((i % THEMES.length) + THEMES.length) % THEMES.length;
+    var th = THEMES[themeIdx], root = document.documentElement.style;
+    root.setProperty("--glow-rgb", th.glow);
+    root.setProperty("--moon-rgb", th.moon);
+    root.setProperty("--p1", th.phrase[0]);
+    root.setProperty("--p2", th.phrase[1]);
+    root.setProperty("--p3", th.phrase[2]);
+    root.setProperty("--p4", th.phrase[3]);
+    for (var s = 0; s < 4; s++) heartStops[s].setAttribute("stop-color", th.stops[s]);
+  }
+  function palette() { return THEMES[themeIdx].colors; }
+
+  /* ---------- phrases: a long shuffled cycle, no quick repeats ---------- */
+  var PHRASES = [
+    ["my precious baby", "my heart found you"],
+    ["I love you", "more than yesterday"],
+    ["mwahhh", "one more kiss, baby"],
+    ["my baby", "always my baby"],
+    ["I love you sooo much", "sooo, sooo much"],
+    ["forever yours", "only yours, baby"],
+    ["you are my heart", "beating for you"],
+    ["my sweet baby", "sweetest in my world"],
+    ["I miss you", "every single moment"],
+    ["come here, baby", "into my arms"],
+    ["hug me tight", "never let me go"],
+    ["you make me smile", "my favorite smile"],
+    ["my beautiful girl", "beautiful inside and out"],
+    ["my whole world", "everything to me"],
+    ["stay with me", "today and always"],
+    ["never leave me", "hold on to me"],
+    ["I choose you", "every day, I choose you"],
+    ["my heart is yours", "take it, baby"],
+    ["kiss me again", "and again and again"],
+    ["my lovely baby", "so lovely, so mine"],
+    ["you are so cute", "too cute for my heart"],
+    ["my angel", "sent from above"],
+    ["God gave me you", "thank You, God"],
+    ["I pray for you", "every night, baby"],
+    ["my home is you", "wherever you are"],
+    ["with you forever", "no end for us"],
+    ["your smile, my peace", "calm my heart, baby"],
+    ["hold my hand", "walk with me, baby"],
+    ["don't let go", "I won't let go either"],
+    ["you + me = forever", "simple and true"],
+    ["thinking of you", "always thinking of you"],
+    ["dreaming of you", "even when I'm awake"],
+    ["my favorite hello", "my hardest goodbye"],
+    ["you are my sunshine", "even at night, baby"],
+    ["my moon and stars", "shining for me"],
+    ["I adore you", "with all I am"],
+    ["be mine, baby", "today, tomorrow, always"],
+    ["my one and only", "there is no other"],
+    ["love you endlessly", "no limits, baby"],
+    ["my future, my love", "walking to you"],
+    ["squeeze me, baby", "tighter, tighter"],
+    ["your voice, my calm", "talk to me, baby"],
+    ["I need you near", "close to my heart"],
+    ["my darling baby", "darling of my heart"],
+    ["fall for you daily", "again and again, baby"],
+    ["us ∞ forever", "you and me, always"]
+  ];
+  var FINALE_IDX = PHRASES.length - 1;
+  var phraseBag = shuffled(PHRASES.length, 0).filter(function (i) { return i !== FINALE_IDX; });
+  var lastPhraseIdx = 0;
+  var lastPhraseAt = -10000;
+  var popVariant = 0;
+
+  function setPhrase(idx, finale) {
+    lastPhraseIdx = idx;
+    var main = PHRASES[idx][0];
+    phraseEl.textContent = main;
+    subEl.textContent = PHRASES[idx][1];
+    phraseEl.classList.toggle("finale", !!finale);
+    phraseEl.classList.toggle("long", !finale && main.length > 17);
+    phraseEl.classList.remove("pop-a", "pop-b", "pop-c");
+    subEl.classList.remove("pop");
+    void phraseEl.offsetWidth;
+    popVariant = (popVariant + 1) % 3;
+    phraseEl.classList.add(["pop-a", "pop-b", "pop-c"][popVariant]);
+    subEl.classList.add("pop");
+    lastPhraseAt = performance.now();
+  }
+  function nextPhrase() {
+    if (!phraseBag.length) {
+      phraseBag = shuffled(PHRASES.length, FINALE_IDX);
+      if (phraseBag[phraseBag.length - 1] === lastPhraseIdx && phraseBag.length > 1) {
+        var tmp = phraseBag[phraseBag.length - 1];
+        phraseBag[phraseBag.length - 1] = phraseBag[0];
+        phraseBag[0] = tmp;
+      }
+    }
+    setPhrase(phraseBag.pop(), false);
+  }
+
+  /* ---------- adaptive quality for phones ---------- */
+  var W = window.innerWidth, H = window.innerHeight, DPR = 1;
+  var cores = navigator.hardwareConcurrency || 4;
+  var mem = navigator.deviceMemory || 4;
+  var level = (reduced || cores <= 4 || mem <= 2) ? 0 : (Math.min(W, H) < 560 ? 1 : 2);
+  var DPR_CAP = [1, 1.25, 1.5];
+  var Q = [0.55, 0.8, 1];               /* particle count factor */
+  var MAX_PARTS = [240, 380, 560];
+  var MAX_RISERS = [14, 20, 30];
+  var STAR_DIV = [16000, 11500, 8500];
+  var lastDowngrade = 0;
+
+  function q(n) { return Math.max(4, Math.round(n * Q[level])); }
 
   /* ---------- orbiting mini hearts + sparkles (DOM) ---------- */
   var orbit = document.getElementById("orbit");
-  var orbitColors = ["#ff5c8f", "#ffd166", "#c99aff", "#ff8fb5", "#ff7a59", "#ffb3cd"];
+  var orbitColors = ["#ff5c8f", "#ffd166", "#c99aff", "#ff8fb5", "#ff7a59", "#7fe7c4"];
+  var orbitShapes = [[1, 1], [1.22, .86], [.8, 1.16], [1, 1], [1.18, .9], [.84, 1.12]];
   for (var oi = 0; oi < 6; oi++) {
     var ang = (oi / 6) * Math.PI * 2;
     var oh = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     oh.setAttribute("viewBox", "0 0 100 92");
     oh.setAttribute("class", "orbit-heart");
-    var sz = 15 + (oi % 3) * 6;
+    var sz = 14 + (oi % 3) * 7;
     oh.style.width = sz + "px";
     oh.style.left = "calc(" + (50 + Math.cos(ang) * 49) + "% - " + (sz / 2) + "px)";
     oh.style.top = "calc(" + (50 + Math.sin(ang) * 49) + "% - " + (sz / 2) + "px)";
     oh.style.animationDelay = (oi * 0.35) + "s";
+    oh.style.setProperty("--sx", orbitShapes[oi][0]);
+    oh.style.setProperty("--sy", orbitShapes[oi][1]);
     oh.innerHTML = '<path d="M50 88 C18 62 4 44 4 27 C4 11 16 2 29 2 C40 2 48 9 50 17 C52 9 60 2 71 2 C84 2 96 11 96 27 C96 44 82 62 50 88 Z" fill="' + orbitColors[oi] + '"/>';
     orbit.appendChild(oh);
   }
-  var sparkleSpots = [[14,20,20],[86,34,16],[10,58,15],[90,66,22],[24,82,14],[76,86,16],[50,10,15],[34,16,12]];
+  var sparkleSpots = [[14,20,20,"#ffe9f4"],[86,34,16,"#ffd166"],[10,58,15,"#ffb3cd"],[90,66,22,"#e2d6ff"],[24,82,14,"#ffe9f4"],[76,86,16,"#7fe7c4"],[50,10,15,"#ffd166"],[34,16,12,"#ffb3cd"]];
   sparkleSpots.forEach(function (s, i) {
     var sp = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     sp.setAttribute("viewBox", "0 0 24 24");
@@ -464,155 +661,315 @@
     sp.style.width = s[2] + "px";
     sp.style.left = s[0] + "%";
     sp.style.top = s[1] + "%";
+    sp.style.color = s[3];
     sp.style.animationDelay = (i * 0.42) + "s";
     sp.innerHTML = '<path d="M12 0 L14.4 9.6 L24 12 L14.4 14.4 L12 24 L9.6 14.4 L0 12 L9.6 9.6 Z" fill="currentColor"/>';
     stage.appendChild(sp);
   });
 
-  /* ---------- canvas setup ---------- */
-  function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+  /* ---------- canvas + stars ---------- */
+  var stars = [];
+  function seedStars() {
+    stars = [];
+    var n = Math.round(clamp(W * H / STAR_DIV[level], 42, 130));
+    for (var i = 0; i < n; i++) {
+      stars.push({
+        x: Math.random() * W, y: Math.random() * H * 0.88,
+        r: rand(0.6, 2), tw: rand(0.6, 2.4), ph: rand(0, Math.PI * 2),
+        warm: Math.random() < 0.3
+      });
+    }
+  }
+  function resizeCanvas() {
+    DPR = Math.min(window.devicePixelRatio || 1, DPR_CAP[level]);
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     seedStars();
   }
+  var resizeTimer = 0;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resizeCanvas, 140);
+  });
 
-  function heartPath(c, x, y, size, rot) {
-    var s = size / 32;
-    c.save();
-    c.translate(x, y);
-    c.rotate(rot || 0);
-    c.scale(s, s);
-    c.beginPath();
-    c.moveTo(0, 11);
-    c.bezierCurveTo(-17, -2, -13, -15, -6.5, -15);
-    c.bezierCurveTo(-2.5, -15, 0, -11.5, 0, -8.5);
-    c.bezierCurveTo(0, -11.5, 2.5, -15, 6.5, -15);
-    c.bezierCurveTo(13, -15, 17, -2, 0, 11);
-    c.closePath();
-    c.restore();
-  }
-  function drawHeart(x, y, size, rot, color, alpha, glow) {
+  /* ---------- shapes: classic / chubby / slim hearts, sparkle, dot, ring, crescent, petal ---------- */
+  var HX = [1, 1.2, 0.78], HY = [1, 0.88, 1.16];
+  function drawShape(x, y, size, rot, color, alpha, shape, squish) {
+    if (alpha <= 0.01) return;
     ctx.save();
-    ctx.globalAlpha = clamp(alpha, 0, 1);
-    if (glow) { ctx.shadowColor = color; ctx.shadowBlur = glow; }
+    ctx.globalAlpha = alpha > 1 ? 1 : alpha;
+    ctx.translate(x, y);
+    if (rot) ctx.rotate(rot);
+    if (squish && squish !== 1) ctx.scale(squish, 1);
     ctx.fillStyle = color;
-    heartPath(ctx, x, y, size, rot);
-    ctx.fill();
+    ctx.beginPath();
+    if (shape < 3) {
+      var s = size / 32;
+      ctx.scale(s * HX[shape], s * HY[shape]);
+      ctx.moveTo(0, 11);
+      ctx.bezierCurveTo(-17, -2, -13, -15, -6.5, -15);
+      ctx.bezierCurveTo(-2.5, -15, 0, -11.5, 0, -8.5);
+      ctx.bezierCurveTo(0, -11.5, 2.5, -15, 6.5, -15);
+      ctx.bezierCurveTo(13, -15, 17, -2, 0, 11);
+      ctx.closePath();
+      ctx.fill();
+    } else if (shape === 3) {           /* 4-point sparkle */
+      var r = size * 0.55, w = r * 0.22;
+      ctx.moveTo(0, -r); ctx.lineTo(w, -w); ctx.lineTo(r, 0); ctx.lineTo(w, w);
+      ctx.lineTo(0, r); ctx.lineTo(-w, w); ctx.lineTo(-r, 0); ctx.lineTo(-w, -w);
+      ctx.closePath();
+      ctx.fill();
+    } else if (shape === 4) {           /* dot */
+      ctx.arc(0, 0, Math.max(1, size * 0.2), 0, Math.PI * 2);
+      ctx.fill();
+    } else if (shape === 5) {           /* bubble ring */
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.arc(0, 0, size * 0.34, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (shape === 6) {           /* crescent */
+      var cr = size * 0.42;
+      ctx.arc(0, 0, cr, 0, Math.PI * 2);
+      ctx.moveTo(cr * 1.28, -cr * 0.2);
+      ctx.arc(cr * 0.46, -cr * 0.2, cr * 0.82, 0, Math.PI * 2);
+      ctx.fill("evenodd");
+    } else {                            /* petal */
+      var pr = size * 0.5;
+      ctx.moveTo(0, -pr);
+      ctx.bezierCurveTo(pr * 0.9, -pr * 0.25, pr * 0.55, pr * 0.75, 0, pr);
+      ctx.bezierCurveTo(-pr * 0.55, pr * 0.75, -pr * 0.9, -pr * 0.25, 0, -pr);
+      ctx.closePath();
+      ctx.fill();
+    }
     ctx.restore();
   }
+  function heartShape() { var r = Math.random(); return r < 0.55 ? 0 : (r < 0.8 ? 1 : 2); }
 
-  /* ---------- particle pools ---------- */
-  var stars = [], risers = [], parts = [], confetti = [], rings = [], shooters = [], gather = [];
-  var MAX_PARTS = reduced ? 260 : 620;
+  /* ---------- particle pools (reused objects, in-place compaction) ---------- */
+  var parts = [], confetti = [], risers = [], gather = [], rings = [], shooters = [];
+  var poolP = [], poolC = [], poolR = [], poolG = [], poolRing = [];
 
-  function seedStars() {
-    stars = [];
-    var n = Math.round(clamp(W * H / 6500, 70, 190));
+  function addPart(x, y, vx, vy, o) {
+    if (parts.length >= MAX_PARTS[level] + (o && o.prio ? 90 : 0)) return;
+    o = o || {};
+    var p = poolP.pop() || {};
+    p.x = x; p.y = y; p.vx = vx; p.vy = vy;
+    p.life = 0;
+    p.maxLife = o.maxLife || rand(0.9, 1.5);
+    p.size = o.size || rand(8, 15);
+    p.color = o.color || pick(palette());
+    p.shape = (o.shape !== undefined) ? o.shape : heartShape();
+    p.rot = o.rot !== undefined ? o.rot : rand(-0.6, 0.6);
+    p.vr = o.vr !== undefined ? o.vr : rand(-2.4, 2.4);
+    p.grav = o.grav !== undefined ? o.grav : 46;
+    p.drag = o.drag !== undefined ? o.drag : 0.55;
+    p.swirl = o.swirl || 0;
+    p.swayAmp = o.swayAmp || 0;
+    p.swaySpeed = o.swaySpeed || 0;
+    p.ph = rand(0, Math.PI * 2);
+    parts.push(p);
+  }
+  function addRing(x, y, vr, color, width, dashed, delay) {
+    var r = poolRing.pop() || {};
+    r.x = x; r.y = y; r.r = 8; r.vr = vr;
+    r.life = -(delay || 0); r.maxLife = 0.8;
+    r.color = color; r.width = width || 3; r.dashed = !!dashed;
+    rings.push(r);
+  }
+  function burstSparkles(x, y, n, speed) {
     for (var i = 0; i < n; i++) {
-      stars.push({
-        x: Math.random() * W, y: Math.random() * H * 0.88,
-        r: rand(0.6, 2.1), tw: rand(0.6, 2.4), ph: rand(0, Math.PI * 2),
-        warm: Math.random() < 0.28
+      var a = Math.random() * Math.PI * 2;
+      var v = rand(speed * 0.25, speed);
+      addPart(x, y, Math.cos(a) * v, Math.sin(a) * v - speed * 0.18, {
+        maxLife: rand(0.5, 1.1), size: rand(6, 12),
+        color: pick(["#ffffff", "#ffd166", "#ffb3cd", "#ffe9f4"]),
+        shape: Math.random() < 0.6 ? 3 : 4, rot: rand(0, 3), vr: rand(-3, 3),
+        grav: 90, drag: 0.7
+      });
+    }
+  }
+
+  /* ---------- varied burst patterns ---------- */
+  var PATTERNS = 8;
+  var patternBag = shuffled(PATTERNS, -1);
+  var lastPattern = -1;
+  function nextPattern() {
+    if (!patternBag.length) {
+      patternBag = shuffled(PATTERNS, lastPattern);
+    }
+    lastPattern = patternBag.pop();
+    return lastPattern;
+  }
+
+  function burst(x, y, scale, pattern, prio) {
+    var colors = palette();
+    var base = pick(colors);
+    var i, t, a, v;
+    function col() { return Math.random() < 0.7 ? base : pick(colors); }
+    if (pattern === 0) {                       /* heart outline firework */
+      var n0 = q(46);
+      for (i = 0; i < n0; i++) {
+        t = (i / n0) * Math.PI * 2;
+        var hx = 16 * Math.pow(Math.sin(t), 3);
+        var hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+        var sp = scale * rand(0.92, 1.06);
+        addPart(x, y, hx * sp, -hy * sp, {
+          maxLife: rand(1.1, 1.6), size: rand(7, 15), color: col(),
+          shape: Math.random() < 0.82 ? heartShape() : 3, prio: prio
+        });
+      }
+      addRing(x, y, scale * 320, base, 3, false, 0);
+    } else if (pattern === 1) {                /* radial burst, mixed shapes */
+      var n1 = q(38);
+      for (i = 0; i < n1; i++) {
+        a = (i / n1) * Math.PI * 2 + rand(-0.12, 0.12);
+        v = scale * rand(11, 21);
+        var sh1 = Math.random();
+        addPart(x, y, Math.cos(a) * v, Math.sin(a) * v, {
+          maxLife: rand(0.9, 1.5), size: rand(8, 17), color: col(),
+          shape: sh1 < 0.62 ? heartShape() : (sh1 < 0.8 ? 7 : (sh1 < 0.92 ? 3 : 5)),
+          grav: 60, prio: prio
+        });
+      }
+      addRing(x, y, scale * 280, base, 2.5, true, 0);
+    } else if (pattern === 2) {                /* fountain up */
+      var n2 = q(36);
+      for (i = 0; i < n2; i++) {
+        a = -Math.PI / 2 + rand(-0.95, 0.95);
+        v = scale * rand(17, 30);
+        addPart(x, y, Math.cos(a) * v, Math.sin(a) * v, {
+          maxLife: rand(1.1, 1.8), size: rand(8, 16), color: col(),
+          shape: Math.random() < 0.85 ? heartShape() : 7,
+          grav: 230, drag: 0.82, prio: prio
+        });
+      }
+    } else if (pattern === 3) {                /* golden spiral swirl */
+      var n3 = q(42);
+      var dir = Math.random() < 0.5 ? 1 : -1;
+      for (i = 0; i < n3; i++) {
+        a = i * 2.39996;
+        v = scale * (5 + 15 * (i / n3));
+        addPart(x, y, Math.cos(a) * v, Math.sin(a) * v, {
+          maxLife: rand(1.2, 1.9), size: rand(7, 14), color: col(),
+          shape: Math.random() < 0.78 ? heartShape() : 3,
+          grav: 18, drag: 0.72, swirl: dir * rand(0.7, 1.15), prio: prio
+        });
+      }
+      addRing(x, y, scale * 240, base, 2, false, 0.12);
+    } else if (pattern === 4) {                /* flower / rose curve */
+      var n4 = q(44);
+      var petals = pick([3, 4, 5]);
+      for (i = 0; i < n4; i++) {
+        t = (i / n4) * Math.PI * 2;
+        v = scale * 19 * Math.abs(Math.cos(petals * t)) + scale * 3;
+        addPart(x, y, Math.cos(t) * v, Math.sin(t) * v, {
+          maxLife: rand(1.05, 1.6), size: rand(8, 15), color: col(),
+          shape: Math.random() < 0.6 ? 7 : heartShape(),
+          grav: 40, prio: prio
+        });
+      }
+      addRing(x, y, scale * 300, base, 2.5, false, 0);
+    } else if (pattern === 5) {                /* double ring */
+      var n5 = q(24);
+      for (i = 0; i < n5; i++) {
+        a = (i / n5) * Math.PI * 2;
+        addPart(x, y, Math.cos(a) * scale * 20, Math.sin(a) * scale * 20, {
+          maxLife: rand(1, 1.4), size: rand(9, 14), color: base,
+          shape: heartShape(), grav: 30, prio: prio
+        });
+        a += Math.PI / n5;
+        addPart(x, y, Math.cos(a) * scale * 11.5, Math.sin(a) * scale * 11.5, {
+          maxLife: rand(1.1, 1.6), size: rand(7, 12), color: pick(colors),
+          shape: Math.random() < 0.7 ? heartShape() : 3, grav: 30, prio: prio
+        });
+      }
+      addRing(x, y, scale * 350, base, 3, false, 0);
+      addRing(x, y, scale * 350, pick(colors), 2, true, 0.16);
+    } else if (pattern === 6) {                /* gentle heart rain from the tap */
+      var n6 = q(28);
+      for (i = 0; i < n6; i++) {
+        addPart(x + rand(-85, 85), y + rand(-46, 6), rand(-16, 16), rand(26, 74), {
+          maxLife: rand(1.5, 2.3), size: rand(9, 18), color: col(),
+          shape: Math.random() < 0.88 ? heartShape() : 6,
+          grav: 12, drag: 0.94, vr: rand(-1.2, 1.2),
+          swayAmp: rand(16, 38), swaySpeed: rand(1.4, 2.6), prio: prio
+        });
+      }
+    } else {                                   /* starburst */
+      burstSparkles(x, y, q(30), scale * 26);
+      var n7 = q(12);
+      for (i = 0; i < n7; i++) {
+        a = (i / n7) * Math.PI * 2 + rand(-0.2, 0.2);
+        v = scale * rand(9, 15);
+        addPart(x, y, Math.cos(a) * v, Math.sin(a) * v, {
+          maxLife: rand(1, 1.5), size: rand(10, 17), color: col(),
+          shape: heartShape(), grav: 42, prio: prio
+        });
+      }
+      addRing(x, y, scale * 380, "#ffd166", 2.5, true, 0);
+    }
+    burstSparkles(x, y, q(12), scale * 15);
+  }
+
+  function trailPuff(x, y, big) {
+    addPart(x + rand(-6, 6), y + rand(-6, 6), rand(-26, 26), rand(-64, -22), {
+      maxLife: rand(0.6, 1.1), size: big ? rand(12, 20) : rand(8, 14),
+      shape: Math.random() < 0.85 ? heartShape() : 7,
+      grav: -34, drag: 0.85, vr: rand(-1.6, 1.6)
+    });
+    if (Math.random() < 0.45) {
+      addPart(x, y, rand(-40, 40), rand(-40, 10), {
+        maxLife: rand(0.35, 0.75), size: rand(6, 10), color: "#ffe9f4",
+        shape: 3, grav: 30, drag: 0.8
       });
     }
   }
 
   function spawnRiser(anywhere) {
-    if (risers.length > (reduced ? 16 : 34)) return;
-    risers.push({
-      x: rand(0, W),
-      y: anywhere ? rand(0, H) : H + 26,
-      size: rand(11, 30),
-      vy: rand(24, 58),
-      sway: rand(14, 42),
-      swaySpeed: rand(0.5, 1.3),
-      ph: rand(0, Math.PI * 2),
-      rot: rand(-0.35, 0.35),
-      color: pick(COLORS),
-      alpha: rand(0.35, 0.9)
-    });
-  }
-
-  function heartFirework(x, y, scale, colorSet) {
-    var n = reduced ? 42 : 74;
-    var base = pick(colorSet || COLORS);
-    for (var i = 0; i < n; i++) {
-      var t = (i / n) * Math.PI * 2;
-      var hx = 16 * Math.pow(Math.sin(t), 3);
-      var hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-      var sp = scale * rand(0.92, 1.06);
-      parts.push({
-        x: x, y: y,
-        vx: hx * sp, vy: -hy * sp,
-        life: 0, maxLife: rand(1.15, 1.7),
-        size: rand(7, 15),
-        color: Math.random() < 0.72 ? base : pick(COLORS),
-        heart: Math.random() < 0.78,
-        rot: rand(-0.6, 0.6), vr: rand(-2.4, 2.4),
-        grav: 46, drag: 0.55
-      });
-    }
-    burstSparkles(x, y, reduced ? 16 : 30, scale * 15);
-    rings.push({ x: x, y: y, r: 8, vr: scale * 330, life: 0, maxLife: 0.75, color: base, width: 3 });
-  }
-
-  function burstSparkles(x, y, n, speed) {
-    for (var i = 0; i < n; i++) {
-      var a = Math.random() * Math.PI * 2;
-      var v = rand(speed * 0.25, speed);
-      parts.push({
-        x: x, y: y,
-        vx: Math.cos(a) * v, vy: Math.sin(a) * v - speed * 0.18,
-        life: 0, maxLife: rand(0.55, 1.25),
-        size: rand(1.6, 3.6),
-        color: pick(["#ffffff", "#ffd166", "#ffb3cd", "#ffe9f4"]),
-        heart: false, rot: 0, vr: 0, grav: 90, drag: 0.7
-      });
-    }
-  }
-
-  function trailPuff(x, y, big) {
-    parts.push({
-      x: x + rand(-6, 6), y: y + rand(-6, 6),
-      vx: rand(-26, 26), vy: rand(-64, -22),
-      life: 0, maxLife: rand(0.6, 1.15),
-      size: big ? rand(13, 22) : rand(8, 15),
-      color: pick(COLORS), heart: true,
-      rot: rand(-0.5, 0.5), vr: rand(-1.6, 1.6),
-      grav: -34, drag: 0.85
-    });
-    if (Math.random() < 0.6) {
-      parts.push({
-        x: x, y: y, vx: rand(-40, 40), vy: rand(-40, 10),
-        life: 0, maxLife: rand(0.35, 0.8), size: rand(1.4, 3),
-        color: "#ffe9f4", heart: false, rot: 0, vr: 0, grav: 30, drag: 0.8
-      });
-    }
+    if (risers.length >= MAX_RISERS[level]) return;
+    var r = poolR.pop() || {};
+    r.x = rand(0, W);
+    r.y = anywhere ? rand(0, H) : H + 26;
+    r.size = rand(11, 29);
+    r.vy = rand(24, 56);
+    r.sway = rand(14, 40);
+    r.swaySpeed = rand(0.5, 1.25);
+    r.ph = rand(0, Math.PI * 2);
+    r.rot = rand(-0.35, 0.35);
+    r.color = pick(palette());
+    r.alpha = rand(0.35, 0.88);
+    var sh = Math.random();
+    r.shape = sh < 0.84 ? heartShape() : (sh < 0.94 ? 7 : 6);
+    risers.push(r);
   }
 
   function confettiRain(n) {
     for (var i = 0; i < n; i++) {
-      confetti.push({
-        x: rand(-10, W + 10), y: rand(-H * 0.35, -16),
-        size: rand(9, 22),
-        vy: rand(85, 190), sway: rand(24, 70), swaySpeed: rand(1.2, 2.6),
-        ph: rand(0, Math.PI * 2), rot: rand(0, Math.PI * 2), vr: rand(-3.4, 3.4),
-        color: pick(COLORS), alpha: rand(0.75, 1)
-      });
+      var c = poolC.pop() || {};
+      c.x = rand(-10, W + 10); c.y = rand(-H * 0.32, -16);
+      c.size = rand(9, 21);
+      c.vy = rand(85, 185); c.sway = rand(22, 64); c.swaySpeed = rand(1.2, 2.5);
+      c.ph = rand(0, Math.PI * 2); c.rot = rand(0, Math.PI * 2); c.vr = rand(-3.2, 3.2);
+      c.color = pick(palette()); c.alpha = rand(0.75, 1);
+      var sh = Math.random();
+      c.shape = sh < 0.78 ? heartShape() : (sh < 0.92 ? 7 : 3);
+      confetti.push(c);
     }
   }
 
   function shootingStar() {
+    if (shooters.length > 2 || document.hidden) return;
     var fromLeft = Math.random() < 0.5;
     shooters.push({
       x: fromLeft ? rand(-40, W * 0.35) : rand(W * 0.65, W + 40),
       y: rand(H * 0.04, H * 0.3),
-      vx: (fromLeft ? 1 : -1) * rand(430, 640),
-      vy: rand(190, 300),
-      life: 0, maxLife: rand(0.8, 1.15)
+      vx: (fromLeft ? 1 : -1) * rand(420, 620),
+      vy: rand(185, 295),
+      life: 0, maxLife: rand(0.8, 1.1),
+      color: pick(["#ffb3cd", "#ffd166", "#c99aff", "#7fe7c4"]),
+      trailAt: 0
     });
   }
 
@@ -626,7 +983,7 @@
     } catch (e) { audioCtx = null; }
   }
   function pop(pitch, vol) {
-    if (!audioCtx) return;
+    if (!audioCtx || document.hidden) return;
     var t = audioCtx.currentTime;
     var osc = audioCtx.createOscillator();
     var gain = audioCtx.createGain();
@@ -639,63 +996,76 @@
     osc.start(t); osc.stop(t + 0.26);
   }
   function chime() {
-    if (!audioCtx) return;
     [659.25, 783.99, 987.77, 1318.5].forEach(function (f, i) {
       setTimeout(function () { pop(f, 0.045); }, i * 95);
     });
   }
   function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
-  /* ---------- phrase + counter ---------- */
-  function setPhrase(text, finale) {
-    phraseEl.textContent = text;
-    phraseEl.classList.toggle("finale", !!finale);
-    phraseEl.classList.remove("pop");
-    void phraseEl.offsetWidth;
-    phraseEl.classList.add("pop");
-    lastPhraseAt = performance.now();
-  }
-  function nextPhrase() {
-    phraseIdx = (phraseIdx + 1) % phrases.length;
-    setPhrase(phrases[phraseIdx], false);
-  }
+  /* ---------- counter, heart reactions, moon ---------- */
+  var taps = 0;
+  var counterTimer = 0;
   function bumpCounter() {
     countNum.textContent = taps;
     counterEl.classList.add("pop");
-    setTimeout(function () { counterEl.classList.remove("pop"); }, 190);
+    clearTimeout(counterTimer);
+    counterTimer = setTimeout(function () { counterEl.classList.remove("pop"); }, 190);
+  }
+  var reactTimer = 0, reactIdx = 0;
+  function heartReact() {
+    var names = ["react-wiggle", "react-squash", "react-jump"];
+    bigHeart.classList.remove("react-wiggle", "react-squash", "react-jump", "mega");
+    void bigHeart.offsetWidth;
+    bigHeart.classList.add(names[reactIdx % 3]);
+    reactIdx++;
+    clearTimeout(reactTimer);
+    reactTimer = setTimeout(function () {
+      bigHeart.classList.remove("react-wiggle", "react-squash", "react-jump");
+    }, 760);
+  }
+  var moonTimer = 0;
+  function moonPulse() {
+    moonWrap.classList.remove("pulse");
+    void moonWrap.offsetWidth;
+    moonWrap.classList.add("pulse");
+    clearTimeout(moonTimer);
+    moonTimer = setTimeout(function () { moonWrap.classList.remove("pulse"); }, 1150);
   }
 
-  function heartCenter() {
-    var r = heartZone.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  }
+  function heartCenter() { return { x: W / 2, y: H * 0.43 }; }
 
   function finale() {
     var c = heartCenter();
+    applyTheme(themeIdx + 1);
     flashEl.style.transition = "none";
     flashEl.style.opacity = "0.9";
     requestAnimationFrame(function () {
       flashEl.style.transition = "opacity 1.15s ease-out";
       flashEl.style.opacity = "0";
     });
-    bigHeart.classList.remove("mega");
+    bigHeart.classList.remove("mega", "react-wiggle", "react-squash", "react-jump");
     void bigHeart.offsetWidth;
     bigHeart.classList.add("mega");
-    setPhrase("us ∞ forever", true);
-    phraseIdx = phrases.length - 1;
-    heartFirework(c.x, c.y, rand(15, 18));
+    setTimeout(function () { bigHeart.classList.remove("mega"); }, 2800);
+    setPhrase(FINALE_IDX, true);
+    hintEl.innerHTML = 'again, baby &nbsp;·&nbsp; hold for more <span class="wow">WOW</span>';
+    moonPulse();
+    burst(c.x, c.y, rand(14, 17), 0, true);
     var spots = [
       [W * 0.18, H * 0.2], [W * 0.84, H * 0.16], [W * 0.5, H * 0.13],
-      [W * 0.12, H * 0.52], [W * 0.9, H * 0.5], [W * 0.3, H * 0.3], [W * 0.72, H * 0.34]
+      [W * 0.12, H * 0.52], [W * 0.9, H * 0.5], [W * 0.72, H * 0.34]
     ];
     spots.forEach(function (s, i) {
-      setTimeout(function () { heartFirework(s[0], s[1], rand(9, 13.5)); }, 160 + i * 175);
+      setTimeout(function () {
+        if (!document.hidden) burst(s[0], s[1], rand(8.5, 12.5), nextPattern(), true);
+      }, 170 + i * 190);
     });
-    confettiRain(reduced ? 55 : 130);
-    setTimeout(function () { confettiRain(reduced ? 30 : 70); }, 750);
+    confettiRain(q(85));
+    setTimeout(function () { if (!document.hidden) confettiRain(q(42)); }, 780);
     for (var i = 0; i < 3; i++) {
-      rings.push({ x: c.x, y: c.y, r: 10 + i * 26, vr: 420 + i * 90, life: -i * 0.14, maxLife: 1.05, color: pick(COLORS), width: 4 - i });
+      addRing(c.x, c.y, 420 + i * 90, pick(palette()), 4 - i, i === 1, i * 0.14);
     }
+    shootingStar();
     chime();
     buzz([28, 45, 28, 45, 70]);
   }
@@ -703,65 +1073,81 @@
   function milestone() {
     var spots = [[W * 0.22, H * 0.24], [W * 0.8, H * 0.2], [W * 0.5, H * 0.15]];
     spots.forEach(function (s, i) {
-      setTimeout(function () { heartFirework(s[0], s[1], rand(9.5, 12.5)); }, i * 210);
+      setTimeout(function () {
+        if (!document.hidden) burst(s[0], s[1], rand(9, 12), nextPattern(), true);
+      }, i * 220);
     });
-    confettiRain(reduced ? 26 : 55);
+    confettiRain(q(36));
+    moonPulse();
     chime();
   }
 
   /* ---------- interaction ---------- */
-  var pointer = { down: false, x: 0, y: 0, downAt: 0, finaleFired: false, moved: 0, lastTrail: 0 };
+  var pointer = { count: 0, x: 0, y: 0, downAt: 0, finaleFired: false, moved: 0, lastTrail: 0 };
   var par = { tx: 0, ty: 0, x: 0, y: 0 };
-  var charge = 0; // 0..1 while holding
+  var charge = 0;
   var CIRC = 2 * Math.PI * 47;
   chargeCircle.style.strokeDasharray = CIRC;
   chargeCircle.style.strokeDashoffset = CIRC;
+  var SCALE_NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5];
 
   function onDown(x, y) {
     ensureAudio();
-    pointer.down = true;
+    if (pointer.count === 0) {
+      pointer.downAt = performance.now();
+      pointer.finaleFired = false;
+      pointer.moved = 0;
+    }
+    pointer.count++;
     pointer.x = x; pointer.y = y;
-    pointer.downAt = performance.now();
-    pointer.finaleFired = false;
-    pointer.moved = 0;
     taps++;
     bumpCounter();
-    heartFirework(x, y, rand(8.5, 11));
-    for (var i = 0; i < 5; i++) trailPuff(x + rand(-24, 24), y + rand(-24, 24), false);
-    pop(520 + (taps % 12) * 42, 0.035);
+    var pattern = nextPattern();
+    burst(x, y, rand(8.5, 11), pattern, false);
+    for (var i = 0; i < 3; i++) trailPuff(x + rand(-24, 24), y + rand(-24, 24), false);
+    pop(SCALE_NOTES[taps % SCALE_NOTES.length], 0.035);
     buzz(12);
-    if (performance.now() - lastPhraseAt > 180) nextPhrase();
+    if (performance.now() - lastPhraseAt > 90) nextPhrase();
+
+    var c = heartCenter();
+    var nearHeart = Math.abs(x - c.x) < 105 && Math.abs(y - c.y) < 105;
+    if (nearHeart || taps % 4 === 0) heartReact();
+    if (taps % 6 === 0) applyTheme(themeIdx + 1);
+    if (taps % 5 === 0) shootingStar();
+    if (taps % 7 === 0) confettiRain(q(24));
+    if (taps % 9 === 0) { for (var r = 0; r < q(9); r++) spawnRiser(false); }
+    if (taps % 11 === 0) moonPulse();
     if (taps % 15 === 0) milestone();
   }
   function onMove(x, y) {
     par.tx = clamp((x / W - 0.5) * 2, -1, 1);
     par.ty = clamp((y / H - 0.5) * 2, -1, 1);
-    if (!pointer.down) {
-      var now0 = performance.now();
-      if (now0 - pointer.lastTrail > 90 && parts.length < MAX_PARTS) {
-        pointer.lastTrail = now0;
+    var now = performance.now();
+    if (pointer.count === 0) {
+      if (now - pointer.lastTrail > 110) {
+        pointer.lastTrail = now;
         trailPuff(x, y, false);
       }
       return;
     }
     pointer.moved += Math.abs(x - pointer.x) + Math.abs(y - pointer.y);
     pointer.x = x; pointer.y = y;
-    var now = performance.now();
-    if (now - pointer.lastTrail > 26 && parts.length < MAX_PARTS) {
+    if (now - pointer.lastTrail > 34) {
       pointer.lastTrail = now;
       trailPuff(x, y, true);
-      trailPuff(x, y, false);
     }
   }
   function onUp() {
-    if (!pointer.down) return;
+    if (pointer.count === 0) return;
+    pointer.count--;
+    if (pointer.count > 0) return;
     var held = performance.now() - pointer.downAt;
-    pointer.down = false;
     if (!pointer.finaleFired && held > 420 && pointer.moved < 60) {
       var c = heartCenter();
-      heartFirework(c.x, c.y, 11 + charge * 7);
-      burstSparkles(c.x, c.y, 40, 320);
-      confettiRain(Math.round(20 + charge * 45));
+      burst(c.x, c.y, 10 + charge * 7, 3, true);
+      burstSparkles(c.x, c.y, q(26), 300);
+      confettiRain(Math.round(q(16) + charge * q(34)));
+      heartReact();
       pop(880, 0.05);
       buzz(35);
     }
@@ -778,51 +1164,76 @@
   stage.addEventListener("pointercancel", function () { onUp(); });
   stage.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
-  var keyDownAt = 0;
+  var keyHeld = false;
   stage.addEventListener("keydown", function (e) {
     if (e.code !== "Space" && e.code !== "Enter") return;
     e.preventDefault();
-    if (e.repeat) return;
-    keyDownAt = performance.now();
+    if (e.repeat || keyHeld) return;
+    keyHeld = true;
     var c = heartCenter();
     onDown(c.x, c.y);
   });
   stage.addEventListener("keyup", function (e) {
     if (e.code !== "Space" && e.code !== "Enter") return;
+    keyHeld = false;
     onUp();
   });
 
   if (window.DeviceOrientationEvent) {
     window.addEventListener("deviceorientation", function (e) {
-      if (e.gamma === null || e.beta === null || pointer.down) return;
+      if (e.gamma === null || e.beta === null || pointer.count > 0) return;
       par.tx = clamp(e.gamma / 32, -1, 1);
       par.ty = clamp((e.beta - 42) / 32, -1, 1);
     }, { passive: true });
   }
 
-  /* ---------- main loop ---------- */
+  /* ---------- main loop: pauses when hidden, adapts quality ---------- */
+  var rafId = 0, running = false;
   var lastT = performance.now();
   var riserTimer = 0, shooterTimer = rand(2.2, 4.5), autoTimer = rand(5, 8);
+  var gatherAcc = 0;
+  var appliedParX = 99, appliedParY = 99, appliedCharge = -1;
+  var perfFrames = 0, perfTime = 0, perfStart = performance.now();
 
   function frame(now) {
-    var dt = Math.min((now - lastT) / 1000, 0.05);
+    if (!running) return;
+    rafId = requestAnimationFrame(frame);
+    var rawDt = (now - lastT) / 1000;
+    var dt = Math.min(rawDt, 0.05);
     lastT = now;
     var t = now / 1000;
 
+    /* adaptive downgrade if the phone struggles */
+    if (now - perfStart > 2500 && level > 0) {
+      perfFrames++; perfTime += Math.min(rawDt, 0.1);
+      if (perfFrames >= 110) {
+        var avg = perfTime / perfFrames;
+        perfFrames = 0; perfTime = 0;
+        if (avg > 0.023 && now - lastDowngrade > 4000) {
+          level--;
+          lastDowngrade = now;
+          resizeCanvas();
+        }
+      }
+    }
+
     /* charge while holding still */
-    if (pointer.down && !pointer.finaleFired) {
+    if (pointer.count > 0 && !pointer.finaleFired) {
       var held = now - pointer.downAt;
       if (held > 380 && pointer.moved < 70) {
         charge = clamp((held - 380) / 1050, 0, 1);
+        gatherAcc += dt;
         var c = heartCenter();
-        if (Math.random() < 0.85) {
-          var a = Math.random() * Math.PI * 2;
-          var dist = rand(150, 300);
-          gather.push({
-            x: c.x + Math.cos(a) * dist, y: c.y + Math.sin(a) * dist,
-            cx: c.x, cy: c.y, life: 0, maxLife: rand(0.5, 0.85),
-            size: rand(8, 16), color: pick(COLORS), rot: rand(-0.5, 0.5)
-          });
+        while (gatherAcc > 0.045) {
+          gatherAcc -= 0.045;
+          var ga = Math.random() * Math.PI * 2;
+          var dist = rand(150, 295);
+          var g = poolG.pop() || {};
+          g.x = c.x + Math.cos(ga) * dist; g.y = c.y + Math.sin(ga) * dist;
+          g.cx = c.x; g.cy = c.y; g.life = 0; g.maxLife = rand(0.5, 0.85);
+          g.size = rand(8, 16); g.color = pick(palette());
+          g.rot = rand(-0.5, 0.5); g.shape = heartShape();
+          gather.push(g);
         }
         if (charge >= 1) {
           pointer.finaleFired = true;
@@ -832,181 +1243,236 @@
       } else {
         charge = Math.max(0, charge - dt * 2.2);
       }
-    } else if (!pointer.down) {
+    } else if (pointer.count === 0) {
       charge = Math.max(0, charge - dt * 2.6);
     }
-    chargeRing.style.opacity = charge > 0.01 ? "1" : "0";
-    chargeCircle.style.strokeDashoffset = CIRC * (1 - charge);
+    if (Math.abs(charge - appliedCharge) > 0.004) {
+      appliedCharge = charge;
+      chargeRing.style.opacity = charge > 0.01 ? "1" : "0";
+      chargeCircle.style.strokeDashoffset = CIRC * (1 - charge);
+    }
 
-    /* parallax smoothing */
+    /* parallax smoothing — write transforms only when they change */
     par.x += (par.tx - par.x) * Math.min(1, dt * 4.2);
     par.y += (par.ty - par.y) * Math.min(1, dt * 4.2);
-    moonWrap.style.transform = "translate3d(" + (-par.x * 16) + "px," + (-par.y * 11) + "px,0)";
-    hills.style.transform = "translate3d(" + (par.x * 9) + "px,0,0)";
-    heartParallax.style.transform =
-      "translate3d(" + (par.x * 13) + "px," + (par.y * 10) + "px,0) scale(" + (1 + charge * 0.24) + ")";
-    phraseWrap.style.transform = "translate3d(" + (par.x * 7) + "px," + (par.y * 5) + "px,0)";
+    if (Math.abs(par.x - appliedParX) > 0.0015 || Math.abs(par.y - appliedParY) > 0.0015 ||
+        Math.abs(charge - (frame._lastCharge || 0)) > 0.004) {
+      appliedParX = par.x; appliedParY = par.y; frame._lastCharge = charge;
+      moonWrap.style.transform = "translate3d(" + (-par.x * 16) + "px," + (-par.y * 11) + "px,0)";
+      hills.style.transform = "translate3d(" + (par.x * 9) + "px,0,0)";
+      heartParallax.style.transform =
+        "translate3d(" + (par.x * 13) + "px," + (par.y * 10) + "px,0) scale(" + (1 + charge * 0.24) + ")";
+      phraseWrap.style.transform = "translate3d(" + (par.x * 7) + "px," + (par.y * 5) + "px,0)";
+    }
 
     /* ambient spawns */
     riserTimer -= dt;
-    if (riserTimer <= 0) { spawnRiser(false); riserTimer = reduced ? rand(0.7, 1.3) : rand(0.32, 0.75); }
+    if (riserTimer <= 0) {
+      spawnRiser(false);
+      riserTimer = level === 0 ? rand(0.8, 1.4) : (level === 1 ? rand(0.5, 0.95) : rand(0.34, 0.7));
+    }
     shooterTimer -= dt;
-    if (shooterTimer <= 0) { shootingStar(); shooterTimer = rand(3.6, 7.5); }
+    if (shooterTimer <= 0) { shootingStar(); shooterTimer = rand(4, 8); }
     autoTimer -= dt;
     if (autoTimer <= 0) {
-      heartFirework(rand(W * 0.14, W * 0.86), rand(H * 0.12, H * 0.34), rand(7.5, 10.5));
-      autoTimer = rand(6, 10.5);
+      if (parts.length < MAX_PARTS[level] * 0.45) {
+        burst(rand(W * 0.14, W * 0.86), rand(H * 0.12, H * 0.34), rand(7, 9.5), nextPattern(), false);
+      }
+      autoTimer = rand(6.5, 11);
     }
 
     ctx.clearRect(0, 0, W, H);
 
     /* stars */
+    var starOffX = -par.x * 5, starOffY = -par.y * 4;
     for (var si = 0; si < stars.length; si++) {
       var st = stars[si];
-      var a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * st.tw + st.ph));
-      ctx.globalAlpha = a;
+      var sa = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * st.tw + st.ph));
+      ctx.globalAlpha = sa;
       ctx.fillStyle = st.warm ? "#ffe3b8" : "#e9e4ff";
       ctx.beginPath();
-      ctx.arc(st.x - par.x * 5, st.y - par.y * 4, st.r, 0, Math.PI * 2);
+      ctx.arc(st.x + starOffX, st.y + starOffY, st.r, 0, Math.PI * 2);
       ctx.fill();
-      if (st.r > 1.7) {
-        ctx.globalAlpha = a * 0.55;
-        ctx.strokeStyle = "#fff";
+      if (st.r > 1.75) {
+        ctx.globalAlpha = sa * 0.5;
+        ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 1;
-        var L = st.r * 4.4;
+        var L = st.r * 4.2;
         ctx.beginPath();
-        ctx.moveTo(st.x - L, st.y); ctx.lineTo(st.x + L, st.y);
-        ctx.moveTo(st.x, st.y - L); ctx.lineTo(st.x, st.y + L);
+        ctx.moveTo(st.x + starOffX - L, st.y + starOffY);
+        ctx.lineTo(st.x + starOffX + L, st.y + starOffY);
+        ctx.moveTo(st.x + starOffX, st.y + starOffY - L);
+        ctx.lineTo(st.x + starOffX, st.y + starOffY + L);
         ctx.stroke();
       }
     }
     ctx.globalAlpha = 1;
 
     /* shooting stars */
-    shooters = shooters.filter(function (s) {
-      s.life += dt;
-      s.x += s.vx * dt; s.y += s.vy * dt;
-      var fade = 1 - s.life / s.maxLife;
-      if (fade <= 0) return false;
+    var sw = 0;
+    for (var shi = 0; shi < shooters.length; shi++) {
+      var sh = shooters[shi];
+      sh.life += dt;
+      sh.x += sh.vx * dt; sh.y += sh.vy * dt;
+      var fade = 1 - sh.life / sh.maxLife;
+      if (fade <= 0) continue;
       var tail = 0.16;
-      var grad = ctx.createLinearGradient(s.x, s.y, s.x - s.vx * tail, s.y - s.vy * tail);
+      var grad = ctx.createLinearGradient(sh.x, sh.y, sh.x - sh.vx * tail, sh.y - sh.vy * tail);
       grad.addColorStop(0, "rgba(255,255,255," + (0.95 * fade) + ")");
-      grad.addColorStop(0.35, "rgba(255,190,220," + (0.55 * fade) + ")");
+      grad.addColorStop(0.35, "rgba(255,190,220," + (0.5 * fade) + ")");
       grad.addColorStop(1, "rgba(255,190,220,0)");
       ctx.strokeStyle = grad;
       ctx.lineWidth = 2.6;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(s.x, s.y);
-      ctx.lineTo(s.x - s.vx * tail, s.y - s.vy * tail);
+      ctx.moveTo(sh.x, sh.y);
+      ctx.lineTo(sh.x - sh.vx * tail, sh.y - sh.vy * tail);
       ctx.stroke();
-      drawHeart(s.x, s.y, 13, 0.4, "#ffb3cd", fade, 12);
-      return true;
-    });
+      drawShape(sh.x, sh.y, 14, 0.4, sh.color, fade, 0, 1);
+      if (now - sh.trailAt > 70) {
+        sh.trailAt = now;
+        addPart(sh.x, sh.y, rand(-14, 14), rand(-6, 22), {
+          maxLife: rand(0.4, 0.8), size: rand(6, 11), color: sh.color,
+          shape: 3, grav: 16, drag: 0.9
+        });
+      }
+      shooters[sw++] = sh;
+    }
+    shooters.length = sw;
 
     /* rising hearts */
-    risers = risers.filter(function (r) {
+    var rw = 0;
+    for (var ri = 0; ri < risers.length; ri++) {
+      var r = risers[ri];
       r.y -= r.vy * dt;
       r.ph += dt * r.swaySpeed;
-      var x = r.x + Math.sin(r.ph) * r.sway - par.x * 10;
+      if (r.y <= -44) { poolR.push(r); continue; }
+      var rx = r.x + Math.sin(r.ph) * r.sway - par.x * 10;
       var edgeFade = clamp((H - r.y) / 90, 0, 1) * clamp(r.y / (H * 0.16), 0, 1);
-      drawHeart(x, r.y, r.size, r.rot + Math.sin(r.ph) * 0.22, r.color, r.alpha * Math.max(edgeFade, 0.12), 10);
-      return r.y > -44;
-    });
+      drawShape(rx, r.y, r.size, r.rot + Math.sin(r.ph) * 0.22, r.color,
+        r.alpha * Math.max(edgeFade, 0.12), r.shape, 1);
+      risers[rw++] = r;
+    }
+    risers.length = rw;
 
     /* gather-into-heart particles */
-    gather = gather.filter(function (g) {
-      g.life += dt;
-      var k = g.life / g.maxLife;
-      if (k >= 1) return false;
-      var ease = k * k;
-      var x = g.x + (g.cx - g.x) * ease;
-      var y = g.y + (g.cy - g.y) * ease;
-      drawHeart(x, y, g.size * (1 - k * 0.45), g.rot + k * 2.2, g.color, 0.95, 14);
-      return true;
-    });
+    var gw = 0;
+    for (var gi = 0; gi < gather.length; gi++) {
+      var g2 = gather[gi];
+      g2.life += dt;
+      var gk = g2.life / g2.maxLife;
+      if (gk >= 1) { poolG.push(g2); continue; }
+      var ease = gk * gk;
+      drawShape(
+        g2.x + (g2.cx - g2.x) * ease,
+        g2.y + (g2.cy - g2.y) * ease,
+        g2.size * (1 - gk * 0.45), g2.rot + gk * 2.2, g2.color, 0.95, g2.shape, 1
+      );
+      gather[gw++] = g2;
+    }
+    gather.length = gw;
 
     /* shockwave rings */
-    rings = rings.filter(function (r) {
-      r.life += dt;
-      if (r.life < 0) return true;
-      r.r += r.vr * dt;
-      var k = 1 - r.life / r.maxLife;
-      if (k <= 0) return false;
+    var kw = 0;
+    for (var ki = 0; ki < rings.length; ki++) {
+      var ring = rings[ki];
+      ring.life += dt;
+      if (ring.life < 0) { rings[kw++] = ring; continue; }
+      ring.r += ring.vr * dt;
+      var kk = 1 - ring.life / ring.maxLife;
+      if (kk <= 0) { poolRing.push(ring); continue; }
       ctx.save();
-      ctx.globalAlpha = k * 0.75;
-      ctx.strokeStyle = r.color;
-      ctx.lineWidth = Math.max(0.6, r.width * k);
-      ctx.shadowColor = r.color;
-      ctx.shadowBlur = 14;
+      ctx.globalAlpha = kk * 0.72;
+      ctx.strokeStyle = ring.color;
+      ctx.lineWidth = Math.max(0.6, ring.width * kk);
+      if (ring.dashed) ctx.setLineDash([10, 8]);
       ctx.beginPath();
-      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
-      return true;
-    });
+      rings[kw++] = ring;
+    }
+    rings.length = kw;
 
     /* burst particles */
-    if (parts.length > MAX_PARTS) parts.splice(0, parts.length - MAX_PARTS);
-    parts = parts.filter(function (p) {
+    var pw = 0;
+    for (var pi = 0; pi < parts.length; pi++) {
+      var p = parts[pi];
       p.life += dt;
-      var k = p.life / p.maxLife;
-      if (k >= 1) return false;
+      var pk = p.life / p.maxLife;
+      if (pk >= 1) { poolP.push(p); continue; }
       var dragF = Math.pow(p.drag, dt * 2.2);
-      p.vx *= dragF; p.vy = p.vy * dragF + p.grav * dt;
-      p.x += p.vx * dt; p.y += p.vy * dt;
-      p.rot += p.vr * dt;
-      var alpha = k < 0.12 ? k / 0.12 : 1 - Math.pow((k - 0.12) / 0.88, 1.6);
-      var twinkle = 0.75 + 0.25 * Math.sin(t * 22 + p.x * 0.14);
-      if (p.heart) {
-        drawHeart(p.x, p.y, p.size * (1 - k * 0.35), p.rot, p.color, alpha * twinkle, 12);
-      } else {
-        ctx.save();
-        ctx.globalAlpha = clamp(alpha * twinkle, 0, 1);
-        ctx.fillStyle = p.color;
-        ctx.shadowColor = p.color;
-        ctx.shadowBlur = 9;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+      p.vx *= dragF;
+      p.vy = p.vy * dragF + p.grav * dt;
+      if (p.swirl) {
+        var svx = -p.vy * p.swirl * dt, svy = p.vx * p.swirl * dt;
+        p.vx += svx; p.vy += svy;
       }
-      return true;
-    });
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.swayAmp) {
+        p.ph += dt * p.swaySpeed;
+        p.x += Math.sin(p.ph) * p.swayAmp * dt;
+      }
+      p.rot += p.vr * dt;
+      var alpha = pk < 0.12 ? pk / 0.12 : 1 - Math.pow((pk - 0.12) / 0.88, 1.6);
+      var tw = 0.78 + 0.22 * Math.sin(t * 20 + p.x * 0.14);
+      drawShape(p.x, p.y, p.size * (1 - pk * 0.32), p.rot, p.color, alpha * tw, p.shape, 1);
+      parts[pw++] = p;
+    }
+    parts.length = pw;
 
     /* confetti hearts */
-    confetti = confetti.filter(function (cf) {
+    var cw = 0;
+    for (var ci = 0; ci < confetti.length; ci++) {
+      var cf = confetti[ci];
       cf.y += cf.vy * dt;
       cf.ph += dt * cf.swaySpeed;
       cf.rot += cf.vr * dt;
-      var x = cf.x + Math.sin(cf.ph) * cf.sway;
+      if (cf.y >= H + 34) { poolC.push(cf); continue; }
+      var cx2 = cf.x + Math.sin(cf.ph) * cf.sway;
       var squish = 0.45 + 0.55 * Math.abs(Math.cos(cf.ph * 1.35));
-      ctx.save();
-      ctx.translate(x, cf.y);
-      ctx.scale(squish, 1);
-      ctx.translate(-x, -cf.y);
-      drawHeart(x, cf.y, cf.size, cf.rot, cf.color, cf.alpha * clamp((H + 30 - cf.y) / 120, 0, 1), 8);
-      ctx.restore();
-      return cf.y < H + 34;
-    });
-
-    requestAnimationFrame(frame);
+      drawShape(cx2, cf.y, cf.size, cf.rot, cf.color,
+        cf.alpha * clamp((H + 30 - cf.y) / 120, 0, 1), cf.shape, squish);
+      confetti[cw++] = cf;
+    }
+    confetti.length = cw;
   }
 
+  function startLoop() {
+    if (running) return;
+    running = true;
+    lastT = performance.now();
+    perfStart = lastT;
+    perfFrames = 0; perfTime = 0;
+    rafId = requestAnimationFrame(frame);
+  }
+  function stopLoop() {
+    running = false;
+    cancelAnimationFrame(rafId);
+    pointer.count = 0;
+    keyHeld = false;
+    charge = 0;
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) stopLoop(); else startLoop();
+  });
+
   /* ---------- opening magic ---------- */
-  resize();
-  window.addEventListener("resize", resize);
-  for (var i = 0; i < (reduced ? 10 : 20); i++) spawnRiser(true);
-  setPhrase("my precious baby", false);
+  applyTheme(0);
+  resizeCanvas();
+  for (var i = 0; i < q(18); i++) spawnRiser(true);
+  setPhrase(0, false);
   lastPhraseAt = -10000; /* first tap always changes the phrase */
   setTimeout(function () {
+    if (document.hidden) return;
     var c = heartCenter();
-    heartFirework(c.x, c.y - H * 0.16, 10.5);
+    burst(c.x, c.y - H * 0.16, 10, 0, false);
   }, 650);
-  setTimeout(function () { heartFirework(W * 0.2, H * 0.24, 8.5); }, 1250);
-  setTimeout(function () { heartFirework(W * 0.82, H * 0.3, 8.5); }, 1750);
+  setTimeout(function () { if (!document.hidden) burst(W * 0.2, H * 0.24, 8.5, 4, false); }, 1250);
+  setTimeout(function () { if (!document.hidden) burst(W * 0.82, H * 0.3, 8.5, 3, false); }, 1750);
   setTimeout(shootingStar, 2100);
-  requestAnimationFrame(frame);
+  startLoop();
 })();
 </script>
 </body>
