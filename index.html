@@ -178,6 +178,49 @@
   }
   #counter svg { width: 15px; height: 15px; }
   #counter.pop { transform: scale(1.22); }
+  #counter .of { opacity: .62; font-size: 11px; font-weight: 600; }
+  #counter.hot {
+    border-color: rgba(255, 209, 102, .9);
+    color: #ffe9b8;
+    box-shadow: 0 0 18px rgba(255, 170, 60, .55);
+  }
+
+  /* the 100-hearts BOOM */
+  #boomText {
+    position: absolute;
+    left: 0; right: 0; top: 43%;
+    transform: translateY(-50%);
+    z-index: 9;
+    text-align: center;
+    pointer-events: none;
+    font-size: clamp(64px, 20.5vw, 150px);
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: .02em;
+    color: #fff7e8;
+    text-shadow:
+      0 0 24px rgba(255, 190, 80, .95),
+      0 0 64px rgba(255, 80, 140, .9),
+      0 6px 34px rgba(20, 2, 30, .8);
+    opacity: 0;
+  }
+  #boomText.show { animation: boomPop 1.5s cubic-bezier(.2, 1.5, .35, 1) both; }
+  @keyframes boomPop {
+    0% { transform: translateY(-50%) scale(.25) rotate(-9deg); opacity: 0; }
+    22% { transform: translateY(-50%) scale(1.18) rotate(2.5deg); opacity: 1; }
+    38% { transform: translateY(-50%) scale(1) rotate(0); opacity: 1; }
+    72% { transform: translateY(-50%) scale(1.06); opacity: 1; }
+    100% { transform: translateY(-58%) scale(1.32); opacity: 0; }
+  }
+  #stage.boom { animation: boomShake .65s ease-out; }
+  @keyframes boomShake {
+    0%, 100% { transform: scale(1) translate(0, 0) rotate(0); }
+    18% { transform: scale(1.03) translate(-9px, 5px) rotate(-.7deg); }
+    36% { transform: scale(1.03) translate(8px, -6px) rotate(.7deg); }
+    54% { transform: scale(1.03) translate(-6px, -4px) rotate(-.45deg); }
+    72% { transform: scale(1.03) translate(5px, 4px) rotate(.35deg); }
+    88% { transform: scale(1.03) translate(-2px, 1px) rotate(-.15deg); }
+  }
 
   /* the heart */
   #heartZone {
@@ -383,7 +426,7 @@
     @keyframes shine { from { background-position: 0% 0; } to { background-position: 220% 0; } }
   }
   @media (prefers-reduced-motion: reduce) {
-    .nebula, #orbit, .ring, #hint, #moonHalo { animation: none; }
+    .nebula, #orbit, .ring, #hint, #moonHalo, #stage.boom { animation: none; }
     #bigHeart, #heartGlow { animation-duration: 3.4s; }
     #phrase { animation: none; }
   }
@@ -414,8 +457,9 @@
   <div id="forMimi">for mimi</div>
   <div id="counter" aria-hidden="true">
     <svg viewBox="0 0 100 92"><path d="M50 88 C18 62 4 44 4 27 C4 11 16 2 29 2 C40 2 48 9 50 17 C52 9 60 2 71 2 C84 2 96 11 96 27 C96 44 82 62 50 88 Z" fill="#ff5c8f"/></svg>
-    <span id="countNum">0</span>
+    <span id="countNum">0</span><span class="of">/ 100</span>
   </div>
+  <div id="boomText" aria-hidden="true">BOOM!</div>
 
   <div id="heartZone" aria-hidden="true">
     <div id="heartParallax">
@@ -480,6 +524,7 @@
   var moonWrap = document.getElementById("moonWrap");
   var hills = document.getElementById("hills");
   var flashEl = document.getElementById("flash");
+  var boomText = document.getElementById("boomText");
   var hintEl = document.getElementById("hint");
   var chargeRing = document.getElementById("chargeRing");
   var chargeCircle = document.getElementById("chargeCircle");
@@ -541,6 +586,7 @@
   /* ---------- phrases: a long shuffled cycle, no quick repeats ---------- */
   var PHRASES = [
     ["my precious baby", "my heart found you"],
+    ["my beloved wife", "forever and always, baby"],
     ["I love you", "more than yesterday"],
     ["mwahhh", "one more kiss, baby"],
     ["my baby", "always my baby"],
@@ -588,7 +634,12 @@
     ["us ∞ forever", "you and me, always"]
   ];
   var FINALE_IDX = PHRASES.length - 1;
+  var BELOVED_IDX = 1;
   var phraseBag = shuffled(PHRASES.length, 0).filter(function (i) { return i !== FINALE_IDX; });
+  /* "my beloved wife" comes up early in the first cycle, then stays in the rotation */
+  var belovedPos = phraseBag.indexOf(BELOVED_IDX);
+  if (belovedPos > -1) phraseBag.splice(belovedPos, 1);
+  phraseBag.splice(Math.max(0, phraseBag.length - 2), 0, BELOVED_IDX);
   var lastPhraseIdx = 0;
   var lastPhraseAt = -10000;
   var popVariant = 0;
@@ -1000,6 +1051,20 @@
       setTimeout(function () { pop(f, 0.045); }, i * 95);
     });
   }
+  function boomSound() {
+    if (!audioCtx || document.hidden) return;
+    var t = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(170, t);
+    osc.frequency.exponentialRampToValueAtTime(38, t + 0.85);
+    gain.gain.setValueAtTime(0.16, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + 1);
+    chime();
+  }
   function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
   /* ---------- counter, heart reactions, moon ---------- */
@@ -1007,6 +1072,7 @@
   var counterTimer = 0;
   function bumpCounter() {
     countNum.textContent = taps;
+    counterEl.classList.toggle("hot", taps >= 90);
     counterEl.classList.add("pop");
     clearTimeout(counterTimer);
     counterTimer = setTimeout(function () { counterEl.classList.remove("pop"); }, 190);
@@ -1082,6 +1148,68 @@
     chime();
   }
 
+  /* at 100 hearts: huge BOOM, then the whole cycle restarts from zero */
+  function boom100() {
+    var c = heartCenter();
+    pointer.finaleFired = true; /* this same hold must not also fire the hold finale */
+    taps = 0;
+    countNum.textContent = "100";
+    counterEl.classList.add("hot", "pop");
+    clearTimeout(counterTimer);
+    counterTimer = setTimeout(function () {
+      counterEl.classList.remove("pop");
+      bumpCounter(); /* shows the restarted count: 0, or taps already made since */
+    }, 1250);
+    applyTheme(0);
+    phraseBag = shuffled(PHRASES.length, FINALE_IDX).filter(function (i) {
+      return i !== BELOVED_IDX;
+    });
+    setPhrase(BELOVED_IDX, true);
+    hintEl.innerHTML = 'again, baby &nbsp;·&nbsp; next <span class="wow">BOOM</span> at 100';
+    flashEl.style.transition = "none";
+    flashEl.style.opacity = "1";
+    requestAnimationFrame(function () {
+      flashEl.style.transition = "opacity 1.4s ease-out";
+      flashEl.style.opacity = "0";
+    });
+    stage.classList.remove("boom");
+    boomText.classList.remove("show");
+    void stage.offsetWidth;
+    stage.classList.add("boom");
+    boomText.classList.add("show");
+    setTimeout(function () { stage.classList.remove("boom"); }, 700);
+    setTimeout(function () { boomText.classList.remove("show"); }, 1600);
+    bigHeart.classList.remove("mega", "react-wiggle", "react-squash", "react-jump");
+    void bigHeart.offsetWidth;
+    bigHeart.classList.add("mega");
+    setTimeout(function () { bigHeart.classList.remove("mega"); }, 2800);
+    moonPulse();
+    burst(c.x, c.y, rand(18, 21), 0, true);
+    burstSparkles(c.x, c.y, q(40), 380);
+    setTimeout(function () {
+      if (!document.hidden) burst(c.x, c.y, rand(14, 17), 5, true);
+    }, 200);
+    var spots = [
+      [W * 0.16, H * 0.18], [W * 0.85, H * 0.15], [W * 0.5, H * 0.11],
+      [W * 0.1, H * 0.5], [W * 0.91, H * 0.48], [W * 0.28, H * 0.66],
+      [W * 0.74, H * 0.64], [W * 0.5, H * 0.3]
+    ];
+    spots.forEach(function (s, i) {
+      setTimeout(function () {
+        if (!document.hidden) burst(s[0], s[1], rand(9.5, 13.5), nextPattern(), true);
+      }, 150 + i * 165);
+    });
+    confettiRain(q(110));
+    setTimeout(function () { if (!document.hidden) confettiRain(q(55)); }, 850);
+    for (var i = 0; i < 4; i++) {
+      addRing(c.x, c.y, 460 + i * 110, i === 0 ? "#ffd166" : pick(palette()), 5 - i, i % 2 === 1, i * 0.13);
+    }
+    shootingStar();
+    setTimeout(shootingStar, 450);
+    boomSound();
+    buzz([60, 50, 60, 50, 140]);
+  }
+
   /* ---------- interaction ---------- */
   var pointer = { count: 0, x: 0, y: 0, downAt: 0, finaleFired: false, moved: 0, lastTrail: 0 };
   var par = { tx: 0, ty: 0, x: 0, y: 0 };
@@ -1101,6 +1229,7 @@
     pointer.count++;
     pointer.x = x; pointer.y = y;
     taps++;
+    if (taps >= 100) { boom100(); return; }
     bumpCounter();
     var pattern = nextPattern();
     burst(x, y, rand(8.5, 11), pattern, false);
